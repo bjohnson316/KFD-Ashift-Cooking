@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A-Shift Cooking Schedule – August 2025</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #fffbe6; padding: 20px; }
+    h1 { color: #d62828; }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+    th, td { border: 1px solid #ccc; padding: 10px; text-align: center; }
+    th { background-color: #eee; }
+    label { display: block; margin-top: 10px; font-weight: bold; }
+    input, select, button { width: 100%; padding: 8px; margin-top: 5px; }
+  </style>
+</head>
+<body>
+
+  <h1>KFD A-Shift Cooking Schedule</h1>
+
+  <table id="scheduleTable">
+    <thead>
+      <tr><th>Date</th><th>Day</th><th>Assigned Cook</th></tr>
+    </thead>
+    <tbody id="scheduleBody"></tbody>
+  </table>
+
+  <h2>🔧 Customize</h2>
+  <label for="startDate">Start Date (Shift begins):</label>
+  <input type="date" id="startDate" value="2025-08-05">
+
+  <label for="monthLabel">Month Label:</label>
+  <input type="text" id="monthLabel" value="August 2025">
+
+  <label for="cookSelect">Select Cooks (Rotate order):</label>
+  <select id="cookSelect" multiple size="5">
+    <option value="Pruett" selected>Pruett</option>
+    <option value="Sterenberg" selected>Sterenberg</option>
+    <option value="Johnson" selected>Johnson</option>
+    <option value="Castleberry" selected>Castleberry</option>
+    <option value="Bland" selected>Bland</option>
+  </select>
+
+  <button onclick="generateSchedule()">Generate Cooking Schedule</button>
+
+  <script>
+    function generateSchedule() {
+      const startDate = new Date(document.getElementById('startDate').value);
+      const cooks = Array.from(document.getElementById('cookSelect').selectedOptions).map(o => o.value);
+      const monthLabel = document.getElementById('monthLabel').value;
+      const tbody = document.getElementById('scheduleBody');
+      tbody.innerHTML = '';
+      if (isNaN(startDate) || cooks.length === 0) {
+        alert('Please set a valid start date and select at least one cook.');
+        return;
+      }
+
+      const shiftCount = 5; // 5 total shifts in August
+      let cookIndex = 0;
+
+      for (let i = 0; i < shiftCount; i++) {
+        const day1 = new Date(startDate);
+        day1.setDate(startDate.getDate() + i * 6);
+        const day2 = new Date(day1);
+        day2.setDate(day1.getDate() + 1);
+
+        const cook1 = cooks[cookIndex % cooks.length];
+        const cook2 = cooks[(cookIndex + 1) % cooks.length];
+        cookIndex += 2;
+
+        tbody.innerHTML += `<tr><td>${day1.toDateString()}</td><td>${day1.toLocaleDateString('en-US', { weekday: 'long' })}</td><td>${cook1}</td></tr>`;
+        tbody.innerHTML += `<tr><td>${day2.toDateString()}</td><td>${day2.toLocaleDateString('en-US', { weekday: 'long' })}</td><td>${cook2}</td></tr>`;
+      }
+
+      document.querySelector('h1').textContent = `KFD A-Shift Cooking Schedule – ${monthLabel}`;
+    }
+
+    generateSchedule(); // Run initial schedule on load
+  </script>
+
+</body>
+</html>
